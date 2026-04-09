@@ -1,0 +1,75 @@
+Experiment 18: Docker Image Push to Docker Hub
+
+Objective: To understand Docker registries and learn how to push a Docker image to Docker Hub for sharing and deployment.
+
+
+Step1. Create Dockerfile and Java File and save both in a folder by the name Docker-Java
+ 
+Dockerfile
+
+FROM eclipse-temurin:17-jdk
+WORKDIR /app
+COPY . /app
+RUN javac Grade.java
+CMD ["java", "Grade"]
+
+Java File
+
+import java.util.Scanner;
+
+public class Grade{
+
+  // Returns a letter grade based on the average
+  static char gradeFunction(double avg) {
+    if (avg >= 90) return 'A';
+    else if (avg >= 80) return 'B';
+    else if (avg >= 70) return 'C';
+    else if (avg >= 60) return 'D';
+    else return 'F';
+  }
+
+  public static void main(String[] args) {
+    Scanner scanner = new Scanner(System.in);
+
+    System.out.print("How many grades (1 to 5)? ");
+    int count = scanner.nextInt();
+
+    // Validate the input count
+    if (count < 1 || count > 5) {
+      System.out.println("Invalid number. You must enter between 1 and 5 grades.");
+      scanner.close();
+      return; // Exit
+    }
+
+    double sum = 0.0;
+
+    // Read each grade
+    for (int i = 1; i <= count; i++) {
+      System.out.print("Enter grade " + i + ": ");
+      double grade = scanner.nextDouble();
+      sum += grade;
+    }
+
+    double avg = sum / count;
+    System.out.println("Average: " + avg);
+    System.out.println("Letter grade: " + gradeFunction(avg));
+
+    scanner.close();
+  }
+}
+
+Build the Docker image:
+docker build -t java-app .
+Step 2. Login to Docker Hub
+docker login
+Enter your Docker Hub username and password
+Step 3: Tag the Docker Image
+Tag the image with your Docker Hub repository:
+docker tag java-app yourusername/java-app:v1
+
+Step 4: Push Image to Docker Hub
+docker push yourusername/java-app:v1
+
+Step 5: Verify on Docker Hub
+•	Go to your Docker Hub account 
+•	Check repository → Image should be uploaded
